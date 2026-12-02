@@ -1,3 +1,4 @@
+
 name: Build APK
 
 on:
@@ -11,23 +12,29 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
       - name: ZIP entpacken
-        run: unzip -o SpookyPanel.zip -d project
+        run: unzip -o SpookyCraft-Android-Projekt.zip -d project
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
+      - uses: android-actions/setup-android@v3
+
+      - name: Android SDK installieren
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
 
       - name: APK bauen
-        working-directory: project
+        working-directory: project/SpookyCraftApp
         run: gradle assembleDebug --no-daemon
 
       - name: APK als Release bereitstellen
@@ -35,4 +42,4 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           name: SpookyCraft Panel Build ${{ github.run_number }}
-          files: project/app/build/outputs/apk/debug/app-debug.apk
+          files: project/SpookyCraftApp/app/build/outputs/apk/debug/app-debug.apk
